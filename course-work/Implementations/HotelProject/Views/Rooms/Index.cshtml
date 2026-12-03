@@ -1,0 +1,95 @@
+@model IEnumerable<HotelProject.Models.Room>
+
+@{
+    ViewData["Title"] = "Rooms";
+}
+
+<h1>Rooms</h1>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form asp-action="Index" method="get" class="row g-2 mb-3">
+        <div class="col-auto">
+            <input name="search" value="@ViewBag.Search" class="form-control" placeholder="Number" />
+        </div>
+        <div class="col-auto">
+            <input name="type" value="@ViewBag.Type" class="form-control" placeholder="Type" />
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary">Search</button>
+            <a asp-action="Index" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+}
+
+@if (User.IsInRole("Admin"))
+{
+    <p>
+        <a asp-action="Create">Create New</a>
+    </p>
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                <a asp-action="Index" asp-route-sortOrder="@ViewBag.NumberSort" asp-route-search="@ViewBag.Search" asp-route-type="@ViewBag.Type">Number</a>
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Type)
+            </th>
+            <th>
+                <a asp-action="Index" asp-route-sortOrder="@ViewBag.CapacitySort" asp-route-search="@ViewBag.Search" asp-route-type="@ViewBag.Type">Capacity</a>
+            </th>
+            <th>
+                <a asp-action="Index" asp-route-sortOrder="@ViewBag.PriceSort" asp-route-search="@ViewBag.Search" asp-route-type="@ViewBag.Type">Price</a>
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.HasBalcony)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.LastRenovated)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@Html.DisplayFor(modelItem => item.Number)</td>
+                <td>@Html.DisplayFor(modelItem => item.Type)</td>
+                <td>@Html.DisplayFor(modelItem => item.Capacity)</td>
+                <td>@Html.DisplayFor(modelItem => item.PricePerNight)</td>
+                <td>@Html.DisplayFor(modelItem => item.HasBalcony)</td>
+                <td>@Html.DisplayFor(modelItem => item.LastRenovated)</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <text> | </text>
+                        <a asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                        <text> | </text>
+                        <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (ViewBag.TotalPages > 1)
+{
+    <nav>
+        <ul class="pagination">
+            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                <li class="page-item @(i == ViewBag.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@i"
+                       asp-route-sortOrder="@ViewBag.SortOrder" asp-route-search="@ViewBag.Search"
+                       asp-route-type="@ViewBag.Type">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

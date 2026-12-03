@@ -1,0 +1,36 @@
+﻿@model IEnumerable<HotelProject.Models.UserRoleViewModel>
+
+@{
+    ViewData["Title"] = "Users";
+}
+
+<h1>Users</h1>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Change role</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>@u.Email</td>
+                <td>@u.Role</td>
+                <td>
+                    <form asp-action="SetRole" method="post" class="d-flex gap-2">
+                        <input type="hidden" name="id" value="@u.Id" />
+                        <select name="role" class="form-select w-auto">
+                            <option value="User" selected="@(u.Role == "User")">User</option>
+                            <option value="Admin" selected="@(u.Role == "Admin")">Admin</option>
+                        </select>
+                        <button class="btn btn-primary btn-sm">Save</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
