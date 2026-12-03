@@ -1,0 +1,93 @@
+@model IEnumerable<HotelProject.Models.Guest>
+
+@{
+    ViewData["Title"] = "Guests";
+    bool auth = User.Identity?.IsAuthenticated == true;
+}
+
+<h1>Guests</h1>
+
+@if (auth)
+{
+    <form asp-action="Index" method="get" class="row g-2 mb-3">
+        <div class="col-auto">
+            <input name="name" value="@ViewBag.Name" class="form-control" placeholder="Name" />
+        </div>
+        <div class="col-auto">
+            <input name="email" value="@ViewBag.Email" class="form-control" placeholder="Email" />
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary">Search</button>
+            <a asp-action="Index" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+}
+
+@if (User.IsInRole("Admin"))
+{
+    <p><a asp-action="Create">Create New</a></p>
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>First name</th>
+            <th><a asp-action="Index" asp-route-sortOrder="@ViewBag.NameSort" asp-route-name="@ViewBag.Name" asp-route-email="@ViewBag.Email">Last name</a></th>
+            @if (auth)
+            {
+                <th><a asp-action="Index" asp-route-sortOrder="@ViewBag.EmailSort" asp-route-name="@ViewBag.Name" asp-route-email="@ViewBag.Email">Email</a></th>
+                <th>Phone</th>
+                <th>Birth date</th>
+            }
+            <th><a asp-action="Index" asp-route-sortOrder="@ViewBag.PointsSort" asp-route-name="@ViewBag.Name" asp-route-email="@ViewBag.Email">Points</a></th>
+            <th>VIP</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.FirstName</td>
+                <td>@item.LastName</td>
+                @if (auth)
+                {
+                    <td>@item.Email</td>
+                    <td>@item.Phone</td>
+                    <td>@item.BirthDate.ToString("dd.MM.yyyy")</td>
+                }
+                <td>@item.LoyalPoints</td>
+                <td>@Html.DisplayFor(modelItem => item.IsVip)</td>
+                <td>
+                    @if (auth)
+                    {
+                        <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+                    }
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <text> | </text>
+                        <a asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                        <text> | </text>
+                        <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (ViewBag.TotalPages > 1)
+{
+    <nav>
+        <ul class="pagination">
+            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                <li class="page-item @(i == ViewBag.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@i"
+                       asp-route-sortOrder="@ViewBag.SortOrder" asp-route-name="@ViewBag.Name"
+                       asp-route-email="@ViewBag.Email">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

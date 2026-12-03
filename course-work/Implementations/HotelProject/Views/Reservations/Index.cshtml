@@ -1,0 +1,81 @@
+@model IEnumerable<HotelProject.Models.Reservation>
+
+@{
+    ViewData["Title"] = "Reservations";
+}
+
+<h1>Reservations</h1>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form asp-action="Index" method="get" class="row g-2 mb-3">
+        <div class="col-auto">
+            <input name="guest" value="@ViewBag.Guest" class="form-control" placeholder="Guest name" />
+        </div>
+        <div class="col-auto">
+            <input name="room" value="@ViewBag.Room" class="form-control" placeholder="Room number" />
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary">Search</button>
+            <a asp-action="Index" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+}
+
+@if (User.IsInRole("Admin"))
+{
+    <p><a asp-action="Create">Create New</a></p>
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th><a asp-action="Index" asp-route-sortOrder="@ViewBag.RoomSort" asp-route-guest="@ViewBag.Guest" asp-route-room="@ViewBag.Room">Room</a></th>
+            <th>Guest</th>
+            <th><a asp-action="Index" asp-route-sortOrder="@ViewBag.CheckInSort" asp-route-guest="@ViewBag.Guest" asp-route-room="@ViewBag.Room">Check-in</a></th>
+            <th>Check-out</th>
+            <th><a asp-action="Index" asp-route-sortOrder="@ViewBag.PriceSort" asp-route-guest="@ViewBag.Guest" asp-route-room="@ViewBag.Room">Total</a></th>
+            <th>Paid</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Room?.Number</td>
+                <td>@item.Guest?.FirstName @item.Guest?.LastName</td>
+                <td>@item.CheckIn.ToString("dd.MM.yyyy")</td>
+                <td>@item.CheckOut.ToString("dd.MM.yyyy")</td>
+                <td>@item.TotalPrice</td>
+                <td>@Html.DisplayFor(modelItem => item.isPaid)</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <text> | </text>
+                        <a asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                        <text> | </text>
+                        <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (ViewBag.TotalPages > 1)
+{
+    <nav>
+        <ul class="pagination">
+            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                <li class="page-item @(i == ViewBag.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@i"
+                       asp-route-sortOrder="@ViewBag.SortOrder" asp-route-guest="@ViewBag.Guest"
+                       asp-route-room="@ViewBag.Room">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

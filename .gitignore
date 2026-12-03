@@ -289,3 +289,10 @@ __pycache__/
 
 # raw documents
 raw-documents/
+
+# User Secrets
+secrets.json
+**/secrets.json
+
+# ASP.NET Core user-specific files
+appsettings.*.local.json

@@ -1,0 +1,44 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="text-center py-5">
+    <h1 class="display-4">Hotel Management System</h1>
+    <p class="lead">Manage rooms, guests and reservations in one place.</p>
+
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary me-2">Login</a>
+        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-primary">Register</a>
+    }
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h5 class="card-title">Rooms</h5>
+                <p class="card-text">Browse available rooms, prices and capacity.</p>
+                <a asp-controller="Rooms" asp-action="Index" class="btn btn-primary">Open</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h5 class="card-title">Guests</h5>
+                <p class="card-text">Guest records and loyalty points.</p>
+                <a asp-controller="Guests" asp-action="Index" class="btn btn-primary">Open</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <h5 class="card-title">Reservations</h5>
+                <p class="card-text">Bookings, dates and payment status.</p>
+                <a asp-controller="Reservations" asp-action="Index" class="btn btn-primary">Open</a>
+            </div>
+        </div>
+    </div>
+</div>

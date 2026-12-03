@@ -1,0 +1,54 @@
+@model HotelProject.Models.Reservation
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create reservation</h1>
+
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="RoomId" class="form-label">Room</label>
+                <select asp-for="RoomId" class="form-select" asp-items="ViewBag.RoomId"></select>
+                <span asp-validation-for="RoomId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="GuestId" class="form-label">Guest</label>
+                <select asp-for="GuestId" class="form-select" asp-items="ViewBag.GuestId"></select>
+                <span asp-validation-for="GuestId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="CheckIn" class="form-label"></label>
+                <input asp-for="CheckIn" type="date" class="form-control" />
+                <span asp-validation-for="CheckIn" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="CheckOut" class="form-label"></label>
+                <input asp-for="CheckOut" type="date" class="form-control" />
+                <span asp-validation-for="CheckOut" class="text-danger"></span>
+            </div>
+            <div class="form-check mb-3">
+                <input asp-for="isPaid" class="form-check-input" />
+                <label asp-for="isPaid" class="form-check-label">Paid</label>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control" maxlength="500"></textarea>
+                <span asp-validation-for="Notes" class="text-danger"></span>
+            </div>
+
+            <button class="btn btn-primary">Create</button>
+            <a asp-action="Index" class="btn btn-secondary">Back</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
