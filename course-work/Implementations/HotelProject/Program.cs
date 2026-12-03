@@ -64,25 +64,23 @@ using (var scope = app.Services.CreateScope())
 
         if (string.IsNullOrEmpty(adminPassword))
         {
-            throw new Exception("Admin password is not configured in User Secrets.");
-        }
-
-        admin = new IdentityUser
-        {
-            UserName = "admin@hotel.bg",
-            Email = "admin@hotel.bg",
-            EmailConfirmed = true
-        };
-
-        var result = await userManager.CreateAsync(admin, adminPassword);
-
-        if (result.Succeeded)
-        {
-            await userManager.AddToRoleAsync(admin, "Admin");
+            app.Logger.LogWarning("Admin password is not configured. Run: dotnet user-secrets set \"AdminCredentials:Password\" \"<password>\"");
         }
         else
         {
-            throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
+            admin = new IdentityUser
+            {
+                UserName = "admin@hotel.bg",
+                Email = "admin@hotel.bg",
+                EmailConfirmed = true
+            };
+
+            var result = await userManager.CreateAsync(admin, adminPassword);
+
+            if (result.Succeeded)
+                await userManager.AddToRoleAsync(admin, "Admin");
+            else
+                app.Logger.LogError("Admin creation failed: {Errors}", string.Join("; ", result.Errors.Select(e => e.Description)));
         }
     }
 }

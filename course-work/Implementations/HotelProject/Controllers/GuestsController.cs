@@ -16,6 +16,7 @@ public class GuestsController : Controller
     }
 
     // GET: GUESTS
+    [AllowAnonymous]
     public async Task<IActionResult> Index(string? name, string? email, string? sortOrder, int page = 1)
     {
         const int pageSize = 5;
