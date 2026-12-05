@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+.DS_Store
+RentACar.Web/wwwroot/uploads/cars/*
+!RentACar.Web/wwwroot/uploads/cars/.gitkeep
+TestResults/
+
+# Локални настройки с тайни ключове – НЕ се качват в GitHub
+RentACar.Web/appsettings.Development.json

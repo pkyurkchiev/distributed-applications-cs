@@ -1,0 +1,41 @@
+@model Category
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label> <span class="text-danger">*</span>
+    <input asp-for="Name" class="form-control" maxlength="50" />
+    <span asp-validation-for="Name" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="3" maxlength="500"></textarea>
+    <span asp-validation-for="Description" class="text-danger small"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="SeatsCount" class="form-label"></label>
+        <input asp-for="SeatsCount" class="form-control" min="2" max="9" />
+        <span asp-validation-for="SeatsCount" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="DepositAmount" class="form-label"></label>
+        <input asp-for="DepositAmount" class="form-control" type="number" step="0.01" min="0" max="10000" />
+        <span asp-validation-for="DepositAmount" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="CreatedOn" class="form-label"></label>
+        <input asp-for="CreatedOn" class="form-control" />
+        <span asp-validation-for="CreatedOn" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3 d-flex align-items-end">
+        <div class="form-check">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label"></label>
+        </div>
+    </div>
+</div>

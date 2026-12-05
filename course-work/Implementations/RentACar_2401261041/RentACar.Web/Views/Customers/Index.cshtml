@@ -1,0 +1,83 @@
+@model PaginatedList<Customer>
+@{
+    ViewData["Title"] = "Клиенти";
+    bool canFilter = User.Identity?.IsAuthenticated == true;
+    bool isAdmin = User.IsInRole(AppRoles.Admin);
+    var filters = ViewData["Filters"] as Dictionary<string, string> ?? new();
+    var currentSort = ViewData["CurrentSort"] as string;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Клиенти</h1>
+    @if (isAdmin)
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Нов клиент</a>
+    }
+</div>
+
+@if (canFilter)
+{
+    <form asp-action="Index" method="get" class="row g-2 mb-3">
+        <div class="col-md-4">
+            <input type="text" name="searchName" value="@filters.GetValueOrDefault("searchName")" maxlength="50" class="form-control" placeholder="Търсене по име или фамилия" />
+        </div>
+        <div class="col-md-4">
+            <input type="text" name="searchEmail" value="@filters.GetValueOrDefault("searchEmail")" maxlength="100" class="form-control" placeholder="Търсене по имейл" />
+        </div>
+        <input type="hidden" name="sortOrder" value="@currentSort" />
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-outline-primary">Търси</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Изчисти</a>
+        </div>
+    </form>
+}
+else
+{
+    <partial name="_GuestNotice" />
+}
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle bg-white">
+        <thead class="table-light">
+            <tr>
+                <th>@await Html.PartialAsync("_SortLink", new SortLinkModel("Име", "name", currentSort, filters, canFilter, true))</th>
+                <th>@await Html.PartialAsync("_SortLink", new SortLinkModel("Имейл", "email", currentSort, filters, canFilter))</th>
+                <th>Телефон</th>
+                <th>@await Html.PartialAsync("_SortLink", new SortLinkModel("Роден/а", "birth", currentSort, filters, canFilter))</th>
+                <th>@await Html.PartialAsync("_SortLink", new SortLinkModel("Стаж", "experience", currentSort, filters, canFilter))</th>
+                <th>@await Html.PartialAsync("_SortLink", new SortLinkModel("Отстъпка", "discount", currentSort, filters, canFilter))</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">
+                        @c.FullName
+                        @if (c.IsVip) { <span class="badge bg-warning text-dark ms-1">VIP</span> }
+                    </td>
+                    <td>@c.Email</td>
+                    <td>@(c.Phone ?? "—")</td>
+                    <td>@c.BirthDate.ToString("dd.MM.yyyy")</td>
+                    <td>@c.DrivingExperienceYears г.</td>
+                    <td>@c.DiscountPercent.ToString("0.#") %</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Details" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary">Детайли</a>
+                        @if (isAdmin)
+                        {
+                            <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Редакция</a>
+                            <a asp-action="Delete" asp-route-id="@c.Id" class="btn btn-sm btn-outline-danger">Изтрий</a>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="7" class="text-center text-muted py-4">Няма намерени клиенти.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<partial name="_Pager" model="@(new PagerModel(Model.PageIndex, Model.TotalPages, Model.TotalCount, currentSort, filters, canFilter))" />

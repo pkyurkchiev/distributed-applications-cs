@@ -1,0 +1,37 @@
+@model Category
+@{
+    ViewData["Title"] = "Изтриване на категория";
+    bool hasCars = Model.Cars.Any();
+}
+<h1 class="h3 mb-3 text-danger">Изтриване на категория</h1>
+
+@if (hasCars)
+{
+    <div class="alert alert-warning">
+        Категорията има <strong>@Model.Cars.Count</strong> коли и не може да бъде изтрита.
+        Първо преместете или изтрийте колите.
+    </div>
+}
+else
+{
+    <p>Сигурни ли сте, че искате да изтриете тази категория?</p>
+}
+
+<div class="card shadow-sm mb-3 col-lg-6">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Име</dt><dd class="col-sm-8">@Model.Name</dd>
+            <dt class="col-sm-4">Места</dt><dd class="col-sm-8">@Model.SeatsCount</dd>
+            <dt class="col-sm-4">Депозит</dt><dd class="col-sm-8">@Model.DepositAmount.ToString("0.00") €</dd>
+        </dl>
+    </div>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    @if (!hasCars)
+    {
+        <button type="submit" class="btn btn-danger">Изтрий</button>
+    }
+    <a asp-action="Index" class="btn btn-outline-secondary">Отказ</a>
+</form>

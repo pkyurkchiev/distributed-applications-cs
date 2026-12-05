@@ -1,0 +1,38 @@
+@model PagerModel
+@{
+    Dictionary<string, string> RouteFor(int page)
+    {
+        var route = new Dictionary<string, string>(Model.Filters);
+        if (!string.IsNullOrEmpty(Model.CurrentSort)) route["sortOrder"] = Model.CurrentSort;
+        route["pageNumber"] = page.ToString();
+        return route;
+    }
+    string action = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+}
+@if (Model.Enabled)
+{
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-3">
+        <span class="text-muted small">
+            Общо записи: <strong>@Model.TotalCount</strong> · Страница @Model.PageIndex от @Math.Max(1, Model.TotalPages)
+        </span>
+        @if (Model.TotalPages > 1)
+        {
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(Model.PageIndex <= 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="@action" asp-all-route-data="RouteFor(Model.PageIndex - 1)">‹ Назад</a>
+                    </li>
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                            <a class="page-link" asp-action="@action" asp-all-route-data="RouteFor(i)">@i</a>
+                        </li>
+                    }
+                    <li class="page-item @(Model.PageIndex >= Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link" asp-action="@action" asp-all-route-data="RouteFor(Model.PageIndex + 1)">Напред ›</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    </div>
+}

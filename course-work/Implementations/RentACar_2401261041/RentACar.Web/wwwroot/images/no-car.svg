@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="400" height="250">
+  <rect width="400" height="250" fill="#e9ecef"/>
+  <g fill="none" stroke="#adb5bd" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M70 160 L90 110 Q100 90 125 90 L275 90 Q300 90 310 110 L330 160"/>
+    <rect x="55" y="155" width="290" height="40" rx="12"/>
+    <circle cx="120" cy="200" r="20" fill="#e9ecef"/>
+    <circle cx="280" cy="200" r="20" fill="#e9ecef"/>
+  </g>
+  <text x="200" y="240" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#868e96">Няма снимка</text>
+</svg>

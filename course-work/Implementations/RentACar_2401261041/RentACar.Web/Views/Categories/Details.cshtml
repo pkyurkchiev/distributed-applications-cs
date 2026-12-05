@@ -1,0 +1,47 @@
+@model Category
+@{
+    ViewData["Title"] = Model.Name;
+    bool isAdmin = User.IsInRole(AppRoles.Admin);
+}
+<h1 class="h3 mb-3">Категория: @Model.Name</h1>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Description)</dt>
+            <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.Description) ? "—" : Model.Description)</dd>
+            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.SeatsCount)</dt>
+            <dd class="col-sm-9">@Model.SeatsCount</dd>
+            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.DepositAmount)</dt>
+            <dd class="col-sm-9">@Model.DepositAmount.ToString("0.00") €</dd>
+            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.IsActive)</dt>
+            <dd class="col-sm-9">@(Model.IsActive ? "Да" : "Не")</dd>
+            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.CreatedOn)</dt>
+            <dd class="col-sm-9">@Model.CreatedOn.ToString("dd.MM.yyyy")</dd>
+        </dl>
+    </div>
+</div>
+
+<h2 class="h5">Коли в категорията (@Model.Cars.Count)</h2>
+@if (Model.Cars.Any())
+{
+    <ul class="list-group mb-4">
+        @foreach (var car in Model.Cars.OrderBy(c => c.Brand))
+        {
+            <li class="list-group-item d-flex justify-content-between">
+                <a asp-controller="Cars" asp-action="Details" asp-route-id="@car.Id">@car.Brand @car.Model (@car.Year)</a>
+                <span>@car.PricePerDay.ToString("0.00") € / ден</span>
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p class="text-muted">Няма коли в тази категория.</p>
+}
+
+<a asp-action="Index" class="btn btn-outline-secondary">Назад</a>
+@if (isAdmin)
+{
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Редакция</a>
+}

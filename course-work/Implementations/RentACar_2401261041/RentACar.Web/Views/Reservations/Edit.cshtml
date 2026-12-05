@@ -1,0 +1,20 @@
+@model Reservation
+@{
+    ViewData["Title"] = "Редакция на резервация";
+}
+<h1 class="h3 mb-3">Редакция на резервация #@Model.Id</h1>
+<div class="card shadow-sm col-lg-9">
+    <div class="card-body">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="CreatedOn" />
+            <partial name="_Form" model="Model" />
+            <button type="submit" class="btn btn-primary">Запази промените</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Назад</a>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/reservation-price.js" asp-append-version="true"></script>
+}

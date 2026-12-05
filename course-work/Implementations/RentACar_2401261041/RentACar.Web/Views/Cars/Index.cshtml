@@ -1,0 +1,90 @@
+@model PaginatedList<Car>
+@{
+    ViewData["Title"] = "Автомобили";
+    bool canFilter = User.Identity?.IsAuthenticated == true;
+    bool isAdmin = User.IsInRole(AppRoles.Admin);
+    var filters = ViewData["Filters"] as Dictionary<string, string> ?? new();
+    var currentSort = ViewData["CurrentSort"] as string;
+    var categoryList = (SelectList)ViewData["CategoryList"]!;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Автомобили</h1>
+    @if (isAdmin)
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Нов автомобил</a>
+    }
+</div>
+
+@if (canFilter)
+{
+    <form asp-action="Index" method="get" class="row g-2 mb-3">
+        <div class="col-md-5">
+            <input type="text" name="searchText" value="@filters.GetValueOrDefault("searchText")" maxlength="50" class="form-control" placeholder="Търсене по марка или модел" />
+        </div>
+        <div class="col-md-3">
+            <select name="categoryId" class="form-select" asp-items="categoryList">
+                <option value="">Всички категории</option>
+            </select>
+        </div>
+        <input type="hidden" name="sortOrder" value="@currentSort" />
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-outline-primary">Търси</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Изчисти</a>
+        </div>
+    </form>
+}
+else
+{
+    <partial name="_GuestNotice" />
+}
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle bg-white">
+        <thead class="table-light">
+            <tr>
+                <th style="width:90px"></th>
+                <th>@await Html.PartialAsync("_SortLink", new SortLinkModel("Марка / модел", "brand", currentSort, filters, canFilter, true))</th>
+                <th>Категория</th>
+                <th>@await Html.PartialAsync("_SortLink", new SortLinkModel("Година", "year", currentSort, filters, canFilter))</th>
+                <th>@await Html.PartialAsync("_SortLink", new SortLinkModel("Цена / ден", "price", currentSort, filters, canFilter))</th>
+                <th>@await Html.PartialAsync("_SortLink", new SortLinkModel("Пробег", "mileage", currentSort, filters, canFilter))</th>
+                <th>Гориво</th>
+                <th>Наличност</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var car in Model)
+            {
+                <tr>
+                    <td><img src="@(car.ImagePath ?? "/images/no-car.svg")" class="car-thumb" alt="" /></td>
+                    <td class="fw-semibold">@car.Brand @car.Model</td>
+                    <td>@car.Category?.Name</td>
+                    <td>@car.Year</td>
+                    <td>@car.PricePerDay.ToString("0.00") €</td>
+                    <td>@car.Mileage.ToString("N0") км</td>
+                    <td>@car.FuelType</td>
+                    <td>
+                        @if (car.IsAvailable) { <span class="badge bg-success">Наличен</span> }
+                        else { <span class="badge bg-secondary">Неналичен</span> }
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Details" asp-route-id="@car.Id" class="btn btn-sm btn-outline-secondary">Детайли</a>
+                        @if (isAdmin)
+                        {
+                            <a asp-action="Edit" asp-route-id="@car.Id" class="btn btn-sm btn-outline-primary">Редакция</a>
+                            <a asp-action="Delete" asp-route-id="@car.Id" class="btn btn-sm btn-outline-danger">Изтрий</a>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="9" class="text-center text-muted py-4">Няма намерени автомобили.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<partial name="_Pager" model="@(new PagerModel(Model.PageIndex, Model.TotalPages, Model.TotalCount, currentSort, filters, canFilter))" />

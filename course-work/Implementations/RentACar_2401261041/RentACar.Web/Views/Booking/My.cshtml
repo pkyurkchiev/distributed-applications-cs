@@ -1,0 +1,97 @@
+@model PaginatedList<Reservation>
+@{
+    ViewData["Title"] = "Моите резервации";
+    bool hasProfile = ViewData["HasProfile"] as bool? ?? false;
+    var filters = ViewData["Filters"] as Dictionary<string, string> ?? new();
+    var currentSort = ViewData["CurrentSort"] as string;
+    var statusSelect = new SelectList(ReservationRules.Statuses, filters.GetValueOrDefault("status"));
+
+    string StatusClass(string status) => status switch
+    {
+        ReservationRules.Confirmed => "bg-primary",
+        ReservationRules.Completed => "bg-success",
+        ReservationRules.Cancelled => "bg-danger",
+        _ => "bg-warning text-dark"
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Моите резервации</h1>
+    <div>
+        <a asp-action="Profile" class="btn btn-outline-secondary">Моят профил</a>
+        <a asp-controller="Cars" asp-action="Index" class="btn btn-primary">+ Резервирай кола</a>
+    </div>
+</div>
+
+@if (!hasProfile)
+{
+    <div class="alert alert-info">
+        Още нямате клиентски профил. <a asp-action="Profile">Попълнете го</a>, след което изберете кола от
+        <a asp-controller="Cars" asp-action="Index">списъка с автомобили</a> и натиснете „Резервирай“.
+    </div>
+}
+
+<form asp-action="My" method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input type="text" name="searchText" value="@filters.GetValueOrDefault("searchText")" maxlength="50" class="form-control" placeholder="Търсене по марка или модел" />
+    </div>
+    <div class="col-md-3">
+        <select name="status" class="form-select" asp-items="statusSelect">
+            <option value="">Всички статуси</option>
+        </select>
+    </div>
+    <input type="hidden" name="sortOrder" value="@currentSort" />
+    <div class="col-md-4">
+        <button type="submit" class="btn btn-outline-primary">Търси</button>
+        <a asp-action="My" class="btn btn-outline-secondary">Изчисти</a>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle bg-white">
+        <thead class="table-light">
+            <tr>
+                <th>Автомобил</th>
+                <th>@await Html.PartialAsync("_SortLink", new SortLinkModel("От", "start", currentSort, filters, true))</th>
+                <th>До</th>
+                <th>Дни</th>
+                <th>@await Html.PartialAsync("_SortLink", new SortLinkModel("Цена", "price", currentSort, filters, true))</th>
+                <th>Статус</th>
+                <th>@await Html.PartialAsync("_SortLink", new SortLinkModel("Подадена", "created", currentSort, filters, true))</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                bool canCancel = (r.Status == ReservationRules.Pending || r.Status == ReservationRules.Confirmed)
+                                 && r.StartDate.Date > DateTime.Today;
+                <tr>
+                    <td class="fw-semibold">
+                        <a asp-controller="Cars" asp-action="Details" asp-route-id="@r.CarId">@r.Car?.Brand @r.Car?.Model</a>
+                    </td>
+                    <td>@r.StartDate.ToString("dd.MM.yyyy")</td>
+                    <td>@r.EndDate.ToString("dd.MM.yyyy")</td>
+                    <td>@r.Days</td>
+                    <td>@r.TotalPrice.ToString("0.00") €</td>
+                    <td><span class="badge @StatusClass(r.Status)">@r.Status</span></td>
+                    <td>@r.CreatedOn.ToString("dd.MM.yyyy")</td>
+                    <td class="text-end">
+                        @if (canCancel)
+                        {
+                            <form asp-action="Cancel" asp-route-id="@r.Id" method="post" onsubmit="return confirm('Сигурни ли сте, че искате да отмените резервацията?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Отмени</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="8" class="text-center text-muted py-4">Нямате резервации.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<partial name="_Pager" model="@(new PagerModel(Model.PageIndex, Model.TotalPages, Model.TotalCount, currentSort, filters, true))" />

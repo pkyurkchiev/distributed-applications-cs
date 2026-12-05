@@ -1,0 +1,36 @@
+@model Customer
+@{
+    ViewData["Title"] = "Изтриване на клиент";
+    bool hasReservations = Model.Reservations.Any();
+}
+<h1 class="h3 mb-3 text-danger">Изтриване на клиент</h1>
+
+@if (hasReservations)
+{
+    <div class="alert alert-warning">
+        Клиентът има <strong>@Model.Reservations.Count</strong> резервации и не може да бъде изтрит.
+    </div>
+}
+else
+{
+    <p>Сигурни ли сте, че искате да изтриете този клиент?</p>
+}
+
+<div class="card shadow-sm mb-3 col-lg-6">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Име</dt><dd class="col-sm-8">@Model.FullName</dd>
+            <dt class="col-sm-4">Имейл</dt><dd class="col-sm-8">@Model.Email</dd>
+            <dt class="col-sm-4">Телефон</dt><dd class="col-sm-8">@(Model.Phone ?? "—")</dd>
+        </dl>
+    </div>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    @if (!hasReservations)
+    {
+        <button type="submit" class="btn btn-danger">Изтрий</button>
+    }
+    <a asp-action="Index" class="btn btn-outline-secondary">Отказ</a>
+</form>

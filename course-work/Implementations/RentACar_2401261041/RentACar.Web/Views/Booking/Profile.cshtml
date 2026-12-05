@@ -1,0 +1,71 @@
+@model BookingProfileViewModel
+@{
+    ViewData["Title"] = "Моят профил";
+    bool isNew = ViewData["IsNew"] as bool? ?? true;
+}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <h1 class="h3 mb-1">Моят клиентски профил</h1>
+        <p class="text-muted">
+            @if (isNew)
+            {
+                <text>Попълнете данните си веднъж, за да можете да резервирате автомобили.</text>
+            }
+            else
+            {
+                <text>Тук можете да обновите данните си.</text>
+            }
+        </p>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form asp-action="Profile" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="FirstName" class="form-label"></label> <span class="text-danger">*</span>
+                            <input asp-for="FirstName" class="form-control" maxlength="50" />
+                            <span asp-validation-for="FirstName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="LastName" class="form-label"></label> <span class="text-danger">*</span>
+                            <input asp-for="LastName" class="form-control" maxlength="50" />
+                            <span asp-validation-for="LastName" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Имейл</label>
+                        <input class="form-control" value="@User.Identity?.Name" disabled />
+                        <div class="form-text">Използва се имейлът, с който сте се регистрирали.</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Phone" class="form-label"></label> <span class="text-danger">*</span>
+                            <input asp-for="Phone" class="form-control" maxlength="20" />
+                            <span asp-validation-for="Phone" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="BirthDate" class="form-label"></label>
+                            <input asp-for="BirthDate" class="form-control" />
+                            <span asp-validation-for="BirthDate" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="DrivingExperienceYears" class="form-label"></label>
+                            <input asp-for="DrivingExperienceYears" class="form-control" min="0" max="70" />
+                            <span asp-validation-for="DrivingExperienceYears" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Запази профила</button>
+                    <a asp-action="My" class="btn btn-outline-secondary">Моите резервации</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

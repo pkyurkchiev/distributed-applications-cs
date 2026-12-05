@@ -1,0 +1,24 @@
+@model Reservation
+@{
+    ViewData["Title"] = "Изтриване на резервация";
+}
+<h1 class="h3 mb-3 text-danger">Изтриване на резервация</h1>
+<p>Сигурни ли сте, че искате да изтриете тази резервация?</p>
+
+<div class="card shadow-sm mb-3 col-lg-6">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Клиент</dt><dd class="col-sm-8">@Model.Customer?.FullName</dd>
+            <dt class="col-sm-4">Автомобил</dt><dd class="col-sm-8">@Model.Car?.Brand @Model.Car?.Model</dd>
+            <dt class="col-sm-4">Период</dt><dd class="col-sm-8">@Model.StartDate.ToString("dd.MM.yyyy") – @Model.EndDate.ToString("dd.MM.yyyy")</dd>
+            <dt class="col-sm-4">Цена</dt><dd class="col-sm-8">@Model.TotalPrice.ToString("0.00") €</dd>
+            <dt class="col-sm-4">Статус</dt><dd class="col-sm-8">@Model.Status</dd>
+        </dl>
+    </div>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Изтрий</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Отказ</a>
+</form>

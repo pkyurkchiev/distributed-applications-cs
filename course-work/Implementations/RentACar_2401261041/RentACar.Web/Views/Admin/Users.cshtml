@@ -1,0 +1,88 @@
+@model List<UserRoleViewModel>
+@{
+    ViewData["Title"] = "Управление на правата";
+    var filters = ViewData["Filters"] as Dictionary<string, string> ?? new();
+    var currentSort = ViewData["CurrentSort"] as string;
+    var pager = (PagerModel)ViewData["Pager"]!;
+    var roleFilter = filters.GetValueOrDefault("roleFilter");
+    var filterOptions = new List<SelectListItem>
+    {
+        new("Потребител", AppRoles.User),
+        new("Администратор", AppRoles.Admin),
+        new("Без роля", "none")
+    };
+    var roleOptions = new List<SelectListItem>
+    {
+        new("Потребител (Ниво 1)", AppRoles.User),
+        new("Администратор (Ниво 2)", AppRoles.Admin)
+    };
+    var filterSelect = new SelectList(filterOptions, "Value", "Text", roleFilter);
+}
+
+<h1 class="h3 mb-1">Управление на правата</h1>
+<p class="text-muted">Само администраторите виждат тази страница. Тук се сменя нивото на достъп на всеки потребител.</p>
+
+<form asp-action="Users" method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input type="text" name="searchEmail" value="@filters.GetValueOrDefault("searchEmail")" maxlength="100" class="form-control" placeholder="Търсене по имейл" />
+    </div>
+    <div class="col-md-3">
+        <select name="roleFilter" class="form-select" asp-items="filterSelect">
+            <option value="">Всички роли</option>
+        </select>
+    </div>
+    <input type="hidden" name="sortOrder" value="@currentSort" />
+    <div class="col-md-4">
+        <button type="submit" class="btn btn-outline-primary">Търси</button>
+        <a asp-action="Users" class="btn btn-outline-secondary">Изчисти</a>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle bg-white">
+        <thead class="table-light">
+            <tr>
+                <th>@await Html.PartialAsync("_SortLink", new SortLinkModel("Имейл", "email", currentSort, filters, true, true))</th>
+                <th>Текуща роля</th>
+                <th>Смяна на ролята</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                var userRoleSelect = new SelectList(roleOptions, "Value", "Text", user.Role);
+                <tr>
+                    <td>@user.Email @if (user.IsCurrentUser) { <span class="badge bg-light text-dark border">вие</span> }</td>
+                    <td>
+                        <span class="badge @(user.Role == AppRoles.Admin ? "bg-warning text-dark" : user.Role == AppRoles.User ? "bg-info text-dark" : "bg-secondary")">
+                            @AppRoles.DisplayName(user.Role)
+                        </span>
+                    </td>
+                    <td>
+                        <form asp-action="SetRole" method="post" class="d-flex gap-2">
+                            <input type="hidden" name="id" value="@user.Id" />
+                            <select name="role" class="form-select form-select-sm w-auto" asp-items="userRoleSelect"></select>
+                            <button type="submit" class="btn btn-sm btn-primary">Запази</button>
+                        </form>
+                    </td>
+                    <td class="text-end">
+                        @if (!user.IsCurrentUser)
+                        {
+                            <form asp-action="DeleteUser" method="post" onsubmit="return confirm('Сигурни ли сте, че искате да изтриете този потребител?');">
+                                <input type="hidden" name="id" value="@user.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Изтрий</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="4" class="text-center text-muted py-4">Няма намерени потребители.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<partial name="_Pager" model="pager" />

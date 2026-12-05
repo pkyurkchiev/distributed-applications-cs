@@ -1,0 +1,46 @@
+@model List<Car>
+@{
+    ViewData["Title"] = "Начало";
+}
+
+<div class="hero rounded-4 p-5 mb-4 text-white">
+    <h1 class="display-5 fw-bold">Коли под наем, бързо и лесно</h1>
+    <p class="lead mb-4">Изберете автомобил от нашия автопарк. Цените са на ден, а отстъпките за редовни клиенти се смятат автоматично.</p>
+    <a asp-controller="Cars" asp-action="Index" class="btn btn-light btn-lg">Разгледай автомобилите</a>
+</div>
+
+<div class="row g-3 mb-4 text-center">
+    <div class="col-6 col-md"><div class="card stat-card"><div class="card-body"><div class="fs-3 fw-bold">@ViewData["CarsCount"]</div><div class="text-muted small">автомобила</div></div></div></div>
+    <div class="col-6 col-md"><div class="card stat-card"><div class="card-body"><div class="fs-3 fw-bold text-success">@ViewData["AvailableCount"]</div><div class="text-muted small">налични</div></div></div></div>
+    <div class="col-6 col-md"><div class="card stat-card"><div class="card-body"><div class="fs-3 fw-bold">@ViewData["CategoriesCount"]</div><div class="text-muted small">категории</div></div></div></div>
+    <div class="col-6 col-md"><div class="card stat-card"><div class="card-body"><div class="fs-3 fw-bold">@ViewData["CustomersCount"]</div><div class="text-muted small">клиенти</div></div></div></div>
+    <div class="col-6 col-md"><div class="card stat-card"><div class="card-body"><div class="fs-3 fw-bold">@ViewData["ReservationsCount"]</div><div class="text-muted small">резервации</div></div></div></div>
+</div>
+
+<h2 class="h4 mb-3">Най-изгодни налични автомобили</h2>
+<div class="row g-3 mb-5">
+    @foreach (var car in Model)
+    {
+        <div class="col-sm-6 col-lg-4">
+            <div class="card h-100 car-card">
+                <img src="@(car.ImagePath ?? "/images/no-car.svg")" class="card-img-top car-img" alt="@car.Brand @car.Model" />
+                <div class="card-body">
+                    <h3 class="h5 card-title mb-1">@car.Brand @car.Model</h3>
+                    <div class="text-muted small mb-2">@car.Category?.Name · @car.Year · @car.FuelType</div>
+                    <div class="fs-5 fw-bold text-primary">@car.PricePerDay.ToString("0.00") € <span class="fs-6 fw-normal text-muted">/ ден</span></div>
+                </div>
+                <div class="card-footer bg-transparent border-0 pb-3">
+                    <a asp-controller="Cars" asp-action="Details" asp-route-id="@car.Id" class="btn btn-outline-primary btn-sm">Детайли</a>
+                    <a asp-controller="Booking" asp-action="Create" asp-route-carId="@car.Id" class="btn btn-success btn-sm">Резервирай</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<h2 class="h4 mb-3">Нива на достъп</h2>
+<div class="row g-3">
+    <div class="col-md-4"><div class="card h-100"><div class="card-body"><span class="badge bg-secondary mb-2">Ниво 0 · Гост</span><p class="mb-0 small">Разглежда списъците и детайлите на всички записи.</p></div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-body"><span class="badge bg-info text-dark mb-2">Ниво 1 · Потребител</span><p class="mb-0 small">Освен това може да търси, сортира и разглежда по страници.</p></div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-body"><span class="badge bg-warning text-dark mb-2">Ниво 2 · Администратор</span><p class="mb-0 small">Пълен достъп: създаване, редакция, изтриване и управление на правата.</p></div></div></div>
+</div>
