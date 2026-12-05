@@ -1,0 +1,22 @@
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <button type="button" id="chatToggle" class="chat-toggle btn btn-primary shadow" title="AI асистент">💬</button>
+
+    <div id="chatPanel" class="chat-panel card shadow-lg d-none">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <span>🤖 <strong>AI асистент</strong> <small class="opacity-75">· онлайн</small></span>
+            <button type="button" id="chatClose" class="btn-close btn-close-white" aria-label="Затвори"></button>
+        </div>
+        <div id="chatMessages" class="chat-messages card-body"></div>
+        <form id="chatForm" class="card-footer d-flex gap-2 bg-white" autocomplete="off">
+            @Html.AntiForgeryToken()
+            <input id="chatInput" class="form-control form-control-sm" maxlength="1000"
+                   placeholder="Напр.: кола за 5 души за планината до 60 €" />
+            <button type="submit" id="chatSend" class="btn btn-primary btn-sm px-3">➤</button>
+        </form>
+    </div>
+}
+else
+{
+    <a asp-controller="Account" asp-action="Login" class="chat-toggle btn btn-primary shadow" title="Влезте, за да питате AI асистента">💬</a>
+}

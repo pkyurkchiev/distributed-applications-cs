@@ -1,0 +1,38 @@
+@model Car
+@{
+    ViewData["Title"] = "Изтриване на автомобил";
+    bool hasReservations = Model.Reservations.Any();
+}
+<h1 class="h3 mb-3 text-danger">Изтриване на автомобил</h1>
+
+@if (hasReservations)
+{
+    <div class="alert alert-warning">
+        Автомобилът има <strong>@Model.Reservations.Count</strong> резервации и не може да бъде изтрит.
+        Можете да го маркирате като „Неналичен“ от редакцията.
+    </div>
+}
+else
+{
+    <p>Сигурни ли сте, че искате да изтриете този автомобил?</p>
+}
+
+<div class="card shadow-sm mb-3 col-lg-6">
+    <div class="card-body d-flex gap-3">
+        <img src="@(Model.ImagePath ?? "/images/no-car.svg")" class="car-thumb-lg" alt="" />
+        <dl class="row mb-0 flex-grow-1">
+            <dt class="col-sm-5">Автомобил</dt><dd class="col-sm-7">@Model.Brand @Model.Model</dd>
+            <dt class="col-sm-5">Година</dt><dd class="col-sm-7">@Model.Year</dd>
+            <dt class="col-sm-5">Категория</dt><dd class="col-sm-7">@Model.Category?.Name</dd>
+        </dl>
+    </div>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    @if (!hasReservations)
+    {
+        <button type="submit" class="btn btn-danger">Изтрий</button>
+    }
+    <a asp-action="Index" class="btn btn-outline-secondary">Отказ</a>
+</form>

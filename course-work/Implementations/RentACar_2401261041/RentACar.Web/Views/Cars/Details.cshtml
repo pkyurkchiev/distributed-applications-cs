@@ -1,0 +1,63 @@
+@model Car
+@{
+    ViewData["Title"] = $"{Model.Brand} {Model.Model}";
+    bool isAdmin = User.IsInRole(AppRoles.Admin);
+}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <img src="@(Model.ImagePath ?? "/images/no-car.svg")" class="img-fluid rounded-3 shadow-sm w-100 car-detail-img" alt="@Model.Brand @Model.Model" />
+    </div>
+    <div class="col-lg-7">
+        <h1 class="h3">@Model.Brand @Model.Model</h1>
+        <div class="fs-4 fw-bold text-primary mb-3">@Model.PricePerDay.ToString("0.00") € <span class="fs-6 fw-normal text-muted">/ ден</span></div>
+        <dl class="row">
+            <dt class="col-sm-5">Категория</dt><dd class="col-sm-7"><a asp-controller="Categories" asp-action="Details" asp-route-id="@Model.CategoryId">@Model.Category?.Name</a></dd>
+            <dt class="col-sm-5">@Html.DisplayNameFor(m => m.Year)</dt><dd class="col-sm-7">@Model.Year</dd>
+            <dt class="col-sm-5">@Html.DisplayNameFor(m => m.FuelType)</dt><dd class="col-sm-7">@Model.FuelType</dd>
+            <dt class="col-sm-5">@Html.DisplayNameFor(m => m.Mileage)</dt><dd class="col-sm-7">@Model.Mileage.ToString("N0")</dd>
+            <dt class="col-sm-5">@Html.DisplayNameFor(m => m.RegistrationDate)</dt><dd class="col-sm-7">@Model.RegistrationDate.ToString("dd.MM.yyyy")</dd>
+            <dt class="col-sm-5">Депозит</dt><dd class="col-sm-7">@(Model.Category?.DepositAmount.ToString("0.00") ?? "—") €</dd>
+            <dt class="col-sm-5">Наличност</dt>
+            <dd class="col-sm-7">
+                @if (Model.IsAvailable) { <span class="badge bg-success">Наличен</span> }
+                else { <span class="badge bg-secondary">Неналичен</span> }
+            </dd>
+        </dl>
+        <a asp-action="Index" class="btn btn-outline-secondary">Назад</a>
+        @if (Model.IsAvailable)
+        {
+            <a asp-controller="Booking" asp-action="Create" asp-route-carId="@Model.Id" class="btn btn-success">
+                @(User.Identity?.IsAuthenticated == true ? "Резервирай" : "Влезте, за да резервирате")
+            </a>
+        }
+        @if (isAdmin)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Редакция</a>
+            <a asp-controller="Reservations" asp-action="Create" class="btn btn-success">Нова резервация</a>
+        }
+    </div>
+</div>
+
+<h2 class="h5 mt-5">Резервации за този автомобил</h2>
+@if (Model.Reservations.Any())
+{
+    <table class="table table-sm bg-white">
+        <thead class="table-light"><tr><th>От</th><th>До</th><th>Клиент</th><th>Статус</th><th>Цена</th></tr></thead>
+        <tbody>
+            @foreach (var r in Model.Reservations.OrderByDescending(r => r.StartDate))
+            {
+                <tr>
+                    <td>@r.StartDate.ToString("dd.MM.yyyy")</td>
+                    <td>@r.EndDate.ToString("dd.MM.yyyy")</td>
+                    <td>@r.Customer?.FullName</td>
+                    <td>@r.Status</td>
+                    <td>@r.TotalPrice.ToString("0.00") €</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p class="text-muted">Все още няма резервации.</p>
+}

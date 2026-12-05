@@ -1,0 +1,63 @@
+@model Reservation
+@{
+    var cars = ViewData["Cars"] as List<Car> ?? new();
+    var customers = ViewData["Customers"] as List<Customer> ?? new();
+    var statusSelect = new SelectList(ReservationRules.Statuses, Model.Status);
+}
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="CustomerId" class="form-label"></label> <span class="text-danger">*</span>
+        <select asp-for="CustomerId" class="form-select">
+            <option value="">-- Изберете клиент --</option>
+            @foreach (var c in customers)
+            {
+                string customerLabel = $"{c.FullName} ({c.Email})" + (c.DiscountPercent > 0 ? $" – {c.DiscountPercent:0.#}% отстъпка" : "");
+                <option value="@c.Id" data-discount="@c.DiscountPercent.ToString(CultureInfo.InvariantCulture)">@customerLabel</option>
+            }
+        </select>
+        <span asp-validation-for="CustomerId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="CarId" class="form-label"></label> <span class="text-danger">*</span>
+        <select asp-for="CarId" class="form-select">
+            <option value="">-- Изберете автомобил --</option>
+            @foreach (var car in cars)
+            {
+                string carLabel = $"{car.Brand} {car.Model} ({car.Year}) – {car.PricePerDay:0.00} €/ден" + (car.IsAvailable ? "" : " [неналичен]");
+                <option value="@car.Id" data-price="@car.PricePerDay.ToString(CultureInfo.InvariantCulture)">@carLabel</option>
+            }
+        </select>
+        <span asp-validation-for="CarId" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="StartDate" class="form-label"></label> <span class="text-danger">*</span>
+        <input asp-for="StartDate" class="form-control" />
+        <span asp-validation-for="StartDate" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="EndDate" class="form-label"></label> <span class="text-danger">*</span>
+        <input asp-for="EndDate" class="form-control" />
+        <span asp-validation-for="EndDate" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="Status" class="form-label"></label> <span class="text-danger">*</span>
+        <select asp-for="Status" class="form-select" asp-items="statusSelect"></select>
+        <span asp-validation-for="Status" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Notes" class="form-label"></label>
+    <textarea asp-for="Notes" class="form-control" rows="3" maxlength="500"></textarea>
+    <span asp-validation-for="Notes" class="text-danger small"></span>
+</div>
+
+<div class="alert alert-light border d-flex justify-content-between align-items-center">
+    <span>Прогнозна цена (изчислява се автоматично):</span>
+    <strong id="pricePreview" class="fs-5">—</strong>
+</div>

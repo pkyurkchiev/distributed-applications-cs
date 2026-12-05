@@ -1,0 +1,52 @@
+@model Customer
+@{
+    ViewData["Title"] = Model.FullName;
+    bool isAdmin = User.IsInRole(AppRoles.Admin);
+}
+<h1 class="h3 mb-3">
+    @Model.FullName
+    @if (Model.IsVip) { <span class="badge bg-warning text-dark fs-6 align-middle">VIP</span> }
+</h1>
+
+<div class="card shadow-sm mb-4 col-lg-8">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-5">@Html.DisplayNameFor(m => m.Email)</dt><dd class="col-sm-7">@Model.Email</dd>
+            <dt class="col-sm-5">@Html.DisplayNameFor(m => m.Phone)</dt><dd class="col-sm-7">@(Model.Phone ?? "—")</dd>
+            <dt class="col-sm-5">@Html.DisplayNameFor(m => m.BirthDate)</dt><dd class="col-sm-7">@Model.BirthDate.ToString("dd.MM.yyyy")</dd>
+            <dt class="col-sm-5">@Html.DisplayNameFor(m => m.DrivingExperienceYears)</dt><dd class="col-sm-7">@Model.DrivingExperienceYears</dd>
+            <dt class="col-sm-5">@Html.DisplayNameFor(m => m.DiscountPercent)</dt><dd class="col-sm-7">@Model.DiscountPercent.ToString("0.#") %</dd>
+            <dt class="col-sm-5">Онлайн профил</dt><dd class="col-sm-7">@(Model.UserId != null ? "Да – резервира сам от сайта" : "Не – въведен от администратор")</dd>
+        </dl>
+    </div>
+</div>
+
+<h2 class="h5">Резервации (@Model.Reservations.Count)</h2>
+@if (Model.Reservations.Any())
+{
+    <table class="table table-sm bg-white">
+        <thead class="table-light"><tr><th>От</th><th>До</th><th>Автомобил</th><th>Статус</th><th>Цена</th></tr></thead>
+        <tbody>
+            @foreach (var r in Model.Reservations.OrderByDescending(r => r.StartDate))
+            {
+                <tr>
+                    <td>@r.StartDate.ToString("dd.MM.yyyy")</td>
+                    <td>@r.EndDate.ToString("dd.MM.yyyy")</td>
+                    <td>@r.Car?.Brand @r.Car?.Model</td>
+                    <td>@r.Status</td>
+                    <td>@r.TotalPrice.ToString("0.00") €</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p class="text-muted">Няма резервации.</p>
+}
+
+<a asp-action="Index" class="btn btn-outline-secondary">Назад</a>
+@if (isAdmin)
+{
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Редакция</a>
+}

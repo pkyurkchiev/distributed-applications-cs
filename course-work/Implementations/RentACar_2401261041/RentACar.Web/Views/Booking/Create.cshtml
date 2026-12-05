@@ -1,0 +1,119 @@
+@model BookingCreateViewModel
+@{
+    var car = (Car)ViewData["Car"]!;
+    double discount = ViewData["Discount"] as double? ?? 0;
+    var busy = ViewData["BusyPeriods"] as List<BusyPeriod> ?? new();
+    string minDate = DateTime.Today.ToString("yyyy-MM-dd");
+    ViewData["Title"] = $"Резервация – {car.Brand} {car.Model}";
+}
+
+<h1 class="h3 mb-3">Резервирай: @car.Brand @car.Model</h1>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <img src="@(car.ImagePath ?? "/images/no-car.svg")" class="card-img-top car-img" alt="@car.Brand @car.Model" />
+            <div class="card-body">
+                <div class="text-muted small mb-2">@car.Category?.Name · @car.Year · @car.FuelType</div>
+                <div class="fs-4 fw-bold text-primary">@car.PricePerDay.ToString("0.00") € <span class="fs-6 fw-normal text-muted">/ ден</span></div>
+                @if (discount > 0)
+                {
+                    <div class="text-success small">Вашата отстъпка: @discount.ToString("0.#") %</div>
+                }
+                <div class="small text-muted mt-1">Депозит: @(car.Category?.DepositAmount.ToString("0.00") ?? "—") €</div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-3">
+            <div class="card-body">
+                <h2 class="h6">Заети периоди</h2>
+                @if (busy.Count == 0)
+                {
+                    <p class="text-success small mb-0">Колата е свободна за всички предстоящи дати.</p>
+                }
+                else
+                {
+                    <ul class="small mb-0">
+                        @foreach (var period in busy)
+                        {
+                            <li>@period.Start.ToString("dd.MM.yyyy") – @period.End.ToString("dd.MM.yyyy")</li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <input type="hidden" asp-for="CarId" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="StartDate" class="form-label"></label> <span class="text-danger">*</span>
+                            <input asp-for="StartDate" class="form-control" min="@minDate" />
+                            <span asp-validation-for="StartDate" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="EndDate" class="form-label"></label> <span class="text-danger">*</span>
+                            <input asp-for="EndDate" class="form-control" min="@minDate" />
+                            <span asp-validation-for="EndDate" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Notes" class="form-label"></label>
+                        <textarea asp-for="Notes" class="form-control" rows="3" maxlength="500" placeholder="Например: детско столче, взимане от летището..."></textarea>
+                        <span asp-validation-for="Notes" class="text-danger small"></span>
+                    </div>
+
+                    <div class="alert alert-light border d-flex justify-content-between align-items-center"
+                         id="bookingCalc"
+                         data-price="@car.PricePerDay.ToString(CultureInfo.InvariantCulture)"
+                         data-discount="@discount.ToString(CultureInfo.InvariantCulture)">
+                        <span>Обща цена:</span>
+                        <strong id="pricePreview" class="fs-5">—</strong>
+                    </div>
+
+                    <p class="small text-muted">След изпращане заявката е <strong>„Чакаща“</strong>, докато администратор не я потвърди.</p>
+
+                    <button type="submit" class="btn btn-success">Изпрати заявка</button>
+                    <a asp-controller="Cars" asp-action="Details" asp-route-id="@car.Id" class="btn btn-outline-secondary">Назад</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const box = document.getElementById("bookingCalc");
+            const output = document.getElementById("pricePreview");
+            const startInput = document.getElementById("StartDate");
+            const endInput = document.getElementById("EndDate");
+            const price = parseFloat(box.dataset.price);
+            const discount = parseFloat(box.dataset.discount) || 0;
+
+            function update() {
+                const start = new Date(startInput.value);
+                const end = new Date(endInput.value);
+                if (isNaN(start) || isNaN(end)) { output.textContent = "—"; return; }
+
+                const days = Math.round((end - start) / 86400000);
+                if (days < 1) { output.textContent = "Изберете крайна дата след началната"; return; }
+
+                const total = price * days * (1 - discount / 100);
+                output.textContent = total.toFixed(2) + " € (" + days + " дни)";
+            }
+
+            startInput.addEventListener("change", update);
+            endInput.addEventListener("change", update);
+            update();
+        })();
+    </script>
+}

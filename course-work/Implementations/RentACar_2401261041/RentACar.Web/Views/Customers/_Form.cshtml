@@ -1,0 +1,51 @@
+@model Customer
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="FirstName" class="form-label"></label> <span class="text-danger">*</span>
+        <input asp-for="FirstName" class="form-control" maxlength="50" />
+        <span asp-validation-for="FirstName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="LastName" class="form-label"></label> <span class="text-danger">*</span>
+        <input asp-for="LastName" class="form-control" maxlength="50" />
+        <span asp-validation-for="LastName" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Email" class="form-label"></label> <span class="text-danger">*</span>
+        <input asp-for="Email" class="form-control" maxlength="100" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" class="form-control" maxlength="20" />
+        <span asp-validation-for="Phone" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="BirthDate" class="form-label"></label>
+        <input asp-for="BirthDate" class="form-control" />
+        <span asp-validation-for="BirthDate" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="DrivingExperienceYears" class="form-label"></label>
+        <input asp-for="DrivingExperienceYears" class="form-control" min="0" max="70" />
+        <span asp-validation-for="DrivingExperienceYears" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="DiscountPercent" class="form-label"></label>
+        <input asp-for="DiscountPercent" class="form-control" type="number" step="0.5" min="0" max="50" />
+        <span asp-validation-for="DiscountPercent" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="form-check mb-3">
+    <input asp-for="IsVip" class="form-check-input" />
+    <label asp-for="IsVip" class="form-check-label"></label>
+</div>

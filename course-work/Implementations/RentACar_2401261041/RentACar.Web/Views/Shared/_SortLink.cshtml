@@ -1,0 +1,19 @@
+@model SortLinkModel
+@if (!Model.Enabled)
+{
+    <text>@Model.Title</text>
+}
+else
+{
+    bool activeAsc = Model.CurrentSort == Model.Key || (string.IsNullOrEmpty(Model.CurrentSort) && Model.IsDefault);
+    bool activeDesc = Model.CurrentSort == Model.Key + "_desc";
+    string next = activeAsc ? Model.Key + "_desc" : Model.Key;
+    var route = new Dictionary<string, string>(Model.Filters) { ["sortOrder"] = next };
+    string action = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+    <a asp-action="@action" asp-all-route-data="route" class="sort-link">
+        @Model.Title
+        @if (activeAsc) { <span>▲</span> }
+        else if (activeDesc) { <span>▼</span> }
+        else { <span class="text-muted opacity-50">⇅</span> }
+    </a>
+}

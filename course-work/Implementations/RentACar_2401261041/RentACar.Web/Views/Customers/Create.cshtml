@@ -1,0 +1,17 @@
+@model Customer
+@{
+    ViewData["Title"] = "Нов клиент";
+}
+<h1 class="h3 mb-3">Нов клиент</h1>
+<div class="card shadow-sm col-lg-9">
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <partial name="_Form" model="Model" />
+            <button type="submit" class="btn btn-primary">Запази</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Назад</a>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

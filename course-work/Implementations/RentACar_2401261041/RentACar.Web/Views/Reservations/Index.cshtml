@@ -1,0 +1,110 @@
+@model PaginatedList<Reservation>
+@{
+    ViewData["Title"] = "Резервации";
+    bool canFilter = User.Identity?.IsAuthenticated == true;
+    bool isAdmin = User.IsInRole(AppRoles.Admin);
+    var filters = ViewData["Filters"] as Dictionary<string, string> ?? new();
+    var currentSort = ViewData["CurrentSort"] as string;
+    var statusSelect = new SelectList(ReservationRules.Statuses, filters.GetValueOrDefault("status"));
+
+    string StatusClass(string status) => status switch
+    {
+        ReservationRules.Confirmed => "bg-primary",
+        ReservationRules.Completed => "bg-success",
+        ReservationRules.Cancelled => "bg-danger",
+        _ => "bg-warning text-dark"
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Резервации</h1>
+    @if (isAdmin)
+    {
+        int pending = ViewData["PendingCount"] as int? ?? 0;
+        <div>
+            <a asp-action="Index" asp-route-status="@ReservationRules.Pending" class="btn @(pending > 0 ? "btn-warning" : "btn-outline-secondary")">
+                Чакащи одобрение <span class="badge bg-dark">@pending</span>
+            </a>
+            <a asp-action="Create" class="btn btn-primary">+ Нова резервация</a>
+        </div>
+    }
+</div>
+
+@if (canFilter)
+{
+    <form asp-action="Index" method="get" class="row g-2 mb-3">
+        <div class="col-md-5">
+            <input type="text" name="searchText" value="@filters.GetValueOrDefault("searchText")" maxlength="50" class="form-control" placeholder="Търсене по клиент или автомобил" />
+        </div>
+        <div class="col-md-3">
+            <select name="status" class="form-select" asp-items="statusSelect">
+                <option value="">Всички статуси</option>
+            </select>
+        </div>
+        <input type="hidden" name="sortOrder" value="@currentSort" />
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-outline-primary">Търси</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Изчисти</a>
+        </div>
+    </form>
+}
+else
+{
+    <partial name="_GuestNotice" />
+}
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle bg-white">
+        <thead class="table-light">
+            <tr>
+                <th>@await Html.PartialAsync("_SortLink", new SortLinkModel("Клиент", "customer", currentSort, filters, canFilter))</th>
+                <th>Автомобил</th>
+                <th>@await Html.PartialAsync("_SortLink", new SortLinkModel("От", "start", currentSort, filters, canFilter))</th>
+                <th>@await Html.PartialAsync("_SortLink", new SortLinkModel("До", "end", currentSort, filters, canFilter))</th>
+                <th>Дни</th>
+                <th>@await Html.PartialAsync("_SortLink", new SortLinkModel("Цена", "price", currentSort, filters, canFilter))</th>
+                <th>Статус</th>
+                <th>@await Html.PartialAsync("_SortLink", new SortLinkModel("Създадена", "created", currentSort, filters, canFilter))</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@r.Customer?.FullName</td>
+                    <td>@r.Car?.Brand @r.Car?.Model</td>
+                    <td>@r.StartDate.ToString("dd.MM.yyyy")</td>
+                    <td>@r.EndDate.ToString("dd.MM.yyyy")</td>
+                    <td>@r.Days</td>
+                    <td>@r.TotalPrice.ToString("0.00") €</td>
+                    <td><span class="badge @StatusClass(r.Status)">@r.Status</span></td>
+                    <td>@r.CreatedOn.ToString("dd.MM.yyyy")</td>
+                    <td class="text-end text-nowrap">
+                        @if (isAdmin && r.Status == ReservationRules.Pending)
+                        {
+                            <form asp-action="Confirm" asp-route-id="@r.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-success" title="Потвърди">✓ Потвърди</button>
+                            </form>
+                            <form asp-action="Reject" asp-route-id="@r.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-danger" title="Откажи">✕ Откажи</button>
+                            </form>
+                        }
+                        <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Детайли</a>
+                        @if (isAdmin)
+                        {
+                            <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Редакция</a>
+                            <a asp-action="Delete" asp-route-id="@r.Id" class="btn btn-sm btn-outline-danger">Изтрий</a>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="9" class="text-center text-muted py-4">Няма намерени резервации.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<partial name="_Pager" model="@(new PagerModel(Model.PageIndex, Model.TotalPages, Model.TotalCount, currentSort, filters, canFilter))" />

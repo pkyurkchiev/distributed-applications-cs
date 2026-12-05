@@ -1,0 +1,43 @@
+@model Reservation
+@{
+    ViewData["Title"] = $"Резервация #{Model.Id}";
+    bool isAdmin = User.IsInRole(AppRoles.Admin);
+}
+<h1 class="h3 mb-3">Резервация #@Model.Id</h1>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Клиент</dt>
+                    <dd class="col-sm-7"><a asp-controller="Customers" asp-action="Details" asp-route-id="@Model.CustomerId">@Model.Customer?.FullName</a></dd>
+                    <dt class="col-sm-5">Автомобил</dt>
+                    <dd class="col-sm-7"><a asp-controller="Cars" asp-action="Details" asp-route-id="@Model.CarId">@Model.Car?.Brand @Model.Car?.Model</a> (@Model.Car?.Category?.Name)</dd>
+                    <dt class="col-sm-5">Период</dt>
+                    <dd class="col-sm-7">@Model.StartDate.ToString("dd.MM.yyyy") – @Model.EndDate.ToString("dd.MM.yyyy") (@Model.Days дни)</dd>
+                    <dt class="col-sm-5">Цена на ден</dt>
+                    <dd class="col-sm-7">@(Model.Car?.PricePerDay.ToString("0.00")) €</dd>
+                    <dt class="col-sm-5">Отстъпка на клиента</dt>
+                    <dd class="col-sm-7">@(Model.Customer?.DiscountPercent.ToString("0.#")) %</dd>
+                    <dt class="col-sm-5">@Html.DisplayNameFor(m => m.TotalPrice)</dt>
+                    <dd class="col-sm-7 fw-bold fs-5">@Model.TotalPrice.ToString("0.00") €</dd>
+                    <dt class="col-sm-5">@Html.DisplayNameFor(m => m.Status)</dt>
+                    <dd class="col-sm-7">@Model.Status</dd>
+                    <dt class="col-sm-5">@Html.DisplayNameFor(m => m.Notes)</dt>
+                    <dd class="col-sm-7">@(string.IsNullOrEmpty(Model.Notes) ? "—" : Model.Notes)</dd>
+                    <dt class="col-sm-5">@Html.DisplayNameFor(m => m.CreatedOn)</dt>
+                    <dd class="col-sm-7">@Model.CreatedOn.ToString("dd.MM.yyyy HH:mm")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a asp-action="Index" class="btn btn-outline-secondary">Назад</a>
+    @if (isAdmin)
+    {
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Редакция</a>
+    }
+</div>
