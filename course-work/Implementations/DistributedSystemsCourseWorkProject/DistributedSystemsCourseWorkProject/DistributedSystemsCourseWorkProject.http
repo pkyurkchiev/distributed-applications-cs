@@ -1,0 +1,59 @@
+@DistributedSystemsCourseWorkProject_HostAddress = http://localhost:5034
+
+GET {{DistributedSystemsCourseWorkProject_HostAddress}}/products
+Accept: application/json
+
+###
+GET {{DistributedSystemsCourseWorkProject_HostAddress}}/products/1
+Accept: application/json
+
+###
+POST {{DistributedSystemsCourseWorkProject_HostAddress}}/products
+Content-Type: application/json
+
+{
+  "name": "Outlast",
+  "brand": "Red Barrels",
+  "categoryId": 14,
+  "description": "",
+  "price": 14.79,
+  "specifications": {
+    "Genre": "Horror"
+  }
+}
+
+###
+PUT {{DistributedSystemsCourseWorkProject_HostAddress}}/products/1
+Content-Type: application/json
+
+{
+  "name": "AMD Ryzen Threadripper 9980X",
+  "brand": "AMD",
+  "categoryId": 8,
+  "description": "The AMD Ryzen Threadripper 9980X packs 64 Zen 5 cores and 128 threads with boost clocks up to 5.4 GHz and a massive 256 MB L3 cache, built for the heaviest 3D rendering, video editing, and AI workloads. It supports 4-channel DDR5-6400 ECC memory and up to 92 PCIe 5.0 lanes on the sTR5 platform — just note it's a 350W part with no cooler or integrated graphics included.",
+  "price": 5419.0,
+  "specifications": {
+    "cpu": "Threadripper 9980X",
+    "cache": "256MB",
+    "frequency": "3.2 GHz"
+  }
+}
+
+###
+PUT {{DistributedSystemsCourseWorkProject_HostAddress}}/products/1/restore
+Content-Type: application/json
+
+###
+DELETE {{DistributedSystemsCourseWorkProject_HostAddress}}/products/1
+
+###
+POST {{DistributedSystemsCourseWorkProject_HostAddress}}/products/54/generate-image
+Content-Type: application/json
+
+###
+GET {{DistributedSystemsCourseWorkProject_HostAddress}}/products/brands?categoryIds=8
+Content-Type: application/json
+
+###
+GET {{DistributedSystemsCourseWorkProject_HostAddress}}/products?categoryIds=8
+Content-Type: application/json

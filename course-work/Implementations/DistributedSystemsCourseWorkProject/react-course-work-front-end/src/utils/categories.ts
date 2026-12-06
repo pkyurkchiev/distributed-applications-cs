@@ -1,0 +1,16 @@
+export const categoryEndToId: Record<string, number> = {
+	mice: 1,
+	keyboards: 2,
+	headphones: 3,
+	controllers: 4,
+	cameras: 5,
+	microphones: 6,
+	boards: 7,
+	cpus: 8,
+	vcards: 9,
+	memory: 10,
+	supplies: 11,
+	hdrives: 12,
+	xdrives: 13,
+	games: 14,
+};
