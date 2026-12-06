@@ -1,0 +1,5 @@
+@BackendTest_HostAddress = http://localhost:5227
+
+GET https://localhost:5432/api/Test
+
+###
